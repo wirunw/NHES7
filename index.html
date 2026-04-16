@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard: การสำรวจสุขภาพประชาชนไทย ครั้งที่ 7 | Pharm Connection</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  :root {
+    --navy:   #1B2F72;
+    --royal:  #2563B5;
+    --cyan:   #00AEEF;
+    --sky:    #5BB8E0;
+    --powder: #D8EEF9;
+    --ice:    #F0F8FD;
+    --dark:   #1A1A2E;
+    --white:  #FFFFFF;
+    --gray:   #AEADB3;
+    --danger: #C62828;
+    --warn:   #E65100;
+    --ok:     #2E7D32;
+    --grad: linear-gradient(135deg, #1B2F72 0%, #00AEEF 100%);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Prompt', 'Sarabun', sans-serif; background: var(--ice); color: var(--dark); }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--navy);
+    color: var(--white);
+    padding: 0;
+    display: flex;
+    align-items: stretch;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--grad);
+  }
+  .header-accent {
+    width: 6px;
+    background: var(--grad);
+    flex-shrink: 0;
+  }
+  .header-logo {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    border-right: 1px solid rgba(255,255,255,0.1);
+  }
+  .header-logo img { width: 52px; height: auto; object-fit: contain; display: block; }
+  .header-content {
+    padding: 16px 24px;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .header-title { font-size: 1.15rem; font-weight: 700; line-height: 1.4; }
+  .header-sub { font-size: 0.78rem; color: var(--sky); margin-top: 3px; font-weight: 400; }
+  .header-badge {
+    background: var(--cyan);
+    color: var(--navy);
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  /* ── NAV ── */
+  .nav-tabs {
+    background: #111827;
+    display: flex;
+    gap: 2px;
+    padding: 8px 20px;
+    overflow-x: auto;
+    border-bottom: 2px solid var(--navy);
+  }
+  .nav-tab {
+    padding: 8px 18px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-family: 'Prompt', sans-serif;
+    color: #9CA3AF;
+    transition: all 0.2s;
+    white-space: nowrap;
+    border: none;
+    background: transparent;
+    font-weight: 400;
+  }
+  .nav-tab:hover { background: rgba(0,174,239,0.15); color: var(--cyan); }
+  .nav-tab.active { background: var(--navy); color: var(--white); font-weight: 600; }
+
+  /* ── MAIN ── */
+  .main { padding: 24px 32px; max-width: 1400px; margin: 0 auto; }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── SECTION HEADER ── */
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--powder);
+  }
+  .section-icon {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: var(--grad);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem; flex-shrink: 0;
+  }
+  .section-header h2 { font-size: 1.3rem; font-weight: 700; color: var(--navy); }
+  .pill {
+    background: var(--powder);
+    color: var(--royal);
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  /* ── KPI CARDS ── */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 22px;
+  }
+  .kpi-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 8px rgba(27,47,114,0.08);
+    border-left: 5px solid var(--cyan);
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .kpi-card::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 60px; height: 60px;
+    background: var(--powder);
+    border-radius: 0 0 0 60px;
+    opacity: 0.5;
+  }
+  .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(27,47,114,0.14); }
+  .kpi-card.danger  { border-left-color: var(--danger); }
+  .kpi-card.warn    { border-left-color: var(--warn); }
+  .kpi-card.ok      { border-left-color: var(--ok); }
+  .kpi-card.royal   { border-left-color: var(--royal); }
+  .kpi-label { font-size: 0.72rem; color: var(--gray); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 6px; font-weight: 500; }
+  .kpi-value { font-size: 2.3rem; font-weight: 800; color: var(--navy); line-height: 1; }
+  .kpi-value span { font-size: 1rem; font-weight: 400; color: var(--gray); }
+  .kpi-trend { font-size: 0.78rem; margin-top: 5px; font-weight: 600; }
+  .kpi-trend.up      { color: var(--danger); }
+  .kpi-trend.down-g  { color: var(--ok); }
+  .kpi-trend.down-b  { color: var(--danger); }
+  .kpi-trend.neutral { color: var(--royal); }
+  .kpi-sub { font-size: 0.73rem; color: var(--gray); margin-top: 3px; }
+
+  /* ── CHART CARDS ── */
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  .chart-card {
+    background: var(--white);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(27,47,114,0.08);
+  }
+  .chart-card.wide { grid-column: 1 / -1; }
+  .chart-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--powder);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .chart-wrapper { position: relative; height: 260px; }
+  .chart-wrapper.tall { height: 320px; }
+
+  /* ── ALERT ── */
+  .alert-box {
+    background: #FFF8E1;
+    border: 2px solid #F59E0B;
+    border-left: 6px solid #F59E0B;
+    border-radius: 10px;
+    padding: 14px 18px;
+    margin-bottom: 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .alert-box.danger { background: #FEF2F2; border-color: var(--danger); }
+  .alert-box.info   { background: #EFF6FF; border-color: var(--royal); }
+  .alert-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── TABLE ── */
+  .gap-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  .gap-table th {
+    background: var(--navy);
+    color: var(--white);
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 600;
+  }
+  .gap-table th:first-child { border-radius: 8px 0 0 0; }
+  .gap-table th:last-child  { border-radius: 0 8px 0 0; }
+  .gap-table td { padding: 10px 14px; border-bottom: 1px solid var(--powder); }
+  .gap-table tr:hover td { background: var(--ice); }
+  .pbar-wrap { background: #E5E7EB; border-radius: 20px; height: 18px; min-width: 160px; position: relative; }
+  .pbar { height: 100%; border-radius: 20px; display: flex; align-items: center; padding-left: 8px; font-size: 0.72rem; font-weight: 700; color: white; }
+  .pbar.bad  { background: var(--danger); }
+  .pbar.ok   { background: var(--ok); }
+  .pbar.warn { background: var(--warn); }
+
+  /* ── POLICY CARDS ── */
+  .policy-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+    gap: 18px;
+    margin-bottom: 22px;
+  }
+  .policy-card {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 22px;
+    box-shadow: 0 2px 8px rgba(27,47,114,0.08);
+    border-top: 4px solid var(--cyan);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .policy-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(27,47,114,0.14); }
+  .policy-num {
+    width: 38px; height: 38px; border-radius: 50%;
+    background: var(--grad);
+    color: var(--white);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 1rem; margin-bottom: 12px;
+  }
+  .policy-title { font-weight: 700; font-size: 0.95rem; color: var(--navy); margin-bottom: 8px; }
+  .policy-desc { font-size: 0.82rem; color: #4B5563; line-height: 1.65; }
+  .policy-target {
+    font-size: 0.74rem;
+    background: var(--powder);
+    color: var(--royal);
+    padding: 4px 10px;
+    border-radius: 12px;
+    margin-top: 12px;
+    display: inline-block;
+    font-weight: 600;
+  }
+
+  /* ── TREND ROWS ── */
+  .trend-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 14px;
+    border-radius: 8px;
+    margin-bottom: 6px;
+    font-size: 0.88rem;
+  }
+  .trend-row.bad  { background: #FEF2F2; border-left: 4px solid var(--danger); }
+  .trend-row.good { background: #F0FDF4; border-left: 4px solid var(--ok); }
+  .trend-val { font-weight: 700; }
+  .trend-val.bad  { color: var(--danger); }
+  .trend-val.good { color: var(--ok); }
+
+  /* ── FOOTER ── */
+  footer {
+    text-align: center;
+    padding: 22px;
+    color: var(--gray);
+    font-size: 0.78rem;
+    border-top: 2px solid var(--powder);
+    margin-top: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  footer img { width: 90px; height: auto; object-fit: contain; opacity: 0.7; }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<div class="header">
+  <div class="header-accent"></div>
+  <div class="header-logo">
+    <img src="https://i.postimg.cc/s2kkrFkw/Logo_-_Pharm_Connection_-_B.png" alt="Pharm Connection">
+  </div>
+  <div class="header-content">
+    <div>
+      <div class="header-title">การสำรวจสุขภาพประชาชนไทยโดยการตรวจร่างกาย ครั้งที่ 7<br>พ.ศ. 2567–2568 | National Health Examination Survey VII</div>
+      <div class="header-sub">เรียบเรียงเพื่อนำเสนอโดย Pharm Connection (Thailand) Co., Ltd. · Empowering Healthcare Through Digital Innovation</div>
+    </div>
+    <div class="header-badge">n = 22,822 คน | 96.1% Response</div>
+  </div>
+</div>
+
+<!-- ── NAV ── -->
+<div class="nav-tabs">
+  <button class="nav-tab active" onclick="showSection('overview', this)">📋 ภาพรวม</button>
+  <button class="nav-tab" onclick="showSection('behavior', this)">🚬 พฤติกรรมสุขภาพ</button>
+  <button class="nav-tab" onclick="showSection('ncd', this)">🩺 โรค NCDs</button>
+  <button class="nav-tab" onclick="showSection('gaps', this)">⚠️ ช่องว่างการรักษา</button>
+  <button class="nav-tab" onclick="showSection('elderly', this)">👴 ผู้สูงอายุ</button>
+  <button class="nav-tab" onclick="showSection('trends', this)">📈 แนวโน้ม 2563–2568</button>
+  <button class="nav-tab" onclick="showSection('policy', this)">🏛️ ข้อเสนอนโยบาย AI</button>
+</div>
+
+<div class="main">
+
+<!-- ════════════════ SECTION 1: OVERVIEW ════════════════ -->
+<div id="section-overview" class="section active">
+  <div class="section-header">
+    <div class="section-icon">📋</div>
+    <div>
+      <h2>ภาพรวมการสำรวจ NHES ครั้งที่ 7</h2>
+    </div>
+    <span class="pill">NHES ครั้งที่ 7 · 2567-2568</span>
+  </div>
+
+  <div class="alert-box">
+    <span class="alert-icon">⚠️</span>
+    <div><strong>สัญญาณเตือน:</strong> ประชาชนไทยมีภาวะอ้วน ความดัน และเบาหวาน <strong>เพิ่มขึ้นทุกตัวชี้วัด</strong> เมื่อเทียบกับปี 2563 ขณะที่กิจกรรมทางกายลดลงมาก และโซเดียมสูงยังคงเป็นวิกฤต</div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card danger">
+      <div class="kpi-label">ภาวะอ้วน (BMI ≥ 25)</div>
+      <div class="kpi-value">45.0<span>%</span></div>
+      <div class="kpi-trend up">↑ เพิ่มจาก 42.2% (2563)</div>
+      <div class="kpi-sub">ชาย 42.1% | หญิง 47.7%</div>
+    </div>
+    <div class="kpi-card danger">
+      <div class="kpi-label">ความดันโลหิตสูง</div>
+      <div class="kpi-value">29.5<span>%</span></div>
+      <div class="kpi-trend up">↑ เพิ่มจาก 25.4% (2563)</div>
+      <div class="kpi-sub">ชาย 30.2% | หญิง 28.8%</div>
+    </div>
+    <div class="kpi-card danger">
+      <div class="kpi-label">โรคเบาหวาน</div>
+      <div class="kpi-value">10.6<span>%</span></div>
+      <div class="kpi-trend up">↑ เพิ่มจาก 9.5% (2563)</div>
+      <div class="kpi-sub">ชาย 9.7% | หญิง 11.3%</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-label">โซเดียมสูงเกิน WHO</div>
+      <div class="kpi-value">88.2<span>%</span></div>
+      <div class="kpi-trend up">วิกฤต! ค่าเฉลี่ย 3,650 mg/วัน</div>
+      <div class="kpi-sub">ชาย 88.7% | หญิง 87.7%</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-label">กิจกรรมทางกายไม่เพียงพอ</div>
+      <div class="kpi-value">42.6<span>%</span></div>
+      <div class="kpi-trend down-b">↓ ออกกำลังกายพอเพียงลดจาก 69.1%</div>
+      <div class="kpi-sub">ออกกำลังกายพอ 57.4% เท่านั้น</div>
+    </div>
+    <div class="kpi-card danger">
+      <div class="kpi-label">กลุ่มอาการเมตาบอลิก</div>
+      <div class="kpi-value">28.4<span>%</span></div>
+      <div class="kpi-trend up">↑ เพิ่มจาก 25.1% (2563)</div>
+      <div class="kpi-sub">ชาย 25.6% | หญิง 31.0%</div>
+    </div>
+    <div class="kpi-card royal">
+      <div class="kpi-label">ผู้เข้าร่วมสำรวจ</div>
+      <div class="kpi-value">22,822<span> คน</span></div>
+      <div class="kpi-trend neutral">อัตราตอบรับ 96.1%</div>
+      <div class="kpi-sub">20 จังหวัด + กทม. | อายุ 15 ปีขึ้นไป</div>
+    </div>
+    <div class="kpi-card ok">
+      <div class="kpi-label">ไขมันในเลือดสูง (TC≥240)</div>
+      <div class="kpi-value">19.8<span>%</span></div>
+      <div class="kpi-trend down-g">↓ ลดจาก 23.5% (2563) — ดีขึ้น!</div>
+      <div class="kpi-sub">ตัวชี้วัดเดียวที่ปรับตัวดีขึ้น</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">📊 ความชุกโรคหลัก จำแนกเพศ (%)</div>
+      <div class="chart-wrapper"><canvas id="ch-overview-ncds"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🧩 สัดส่วน Metabolic Syndrome (%)</div>
+      <div class="chart-wrapper"><canvas id="ch-metabolic-donut"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ SECTION 2: BEHAVIOR ════════════════ -->
+<div id="section-behavior" class="section">
+  <div class="section-header">
+    <div class="section-icon">🚬</div>
+    <div>
+      <h2>พฤติกรรมสุขภาพ</h2>
+    </div>
+    <span class="pill">อายุ 15 ปีขึ้นไป</span>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card danger">
+      <div class="kpi-label">สูบบุหรี่ปัจจุบัน</div>
+      <div class="kpi-value">18.5<span>%</span></div>
+      <div class="kpi-sub">ชาย 35.8% | หญิง 2.8%</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-label">ดื่มแอลกอฮอล์ (30 วัน)</div>
+      <div class="kpi-value">28.8<span>%</span></div>
+      <div class="kpi-trend down-g">↓ ลดจาก 35.3% (2563)</div>
+      <div class="kpi-sub">ชาย 41.0% | หญิง 17.7%</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-label">Binge Drinking</div>
+      <div class="kpi-value">12.9<span>%</span></div>
+      <div class="kpi-trend up">ชาย 21.0% (↑ จาก 18.0%)</div>
+      <div class="kpi-sub">ชาย 21.0% | หญิง 5.6%</div>
+    </div>
+    <div class="kpi-card danger">
+      <div class="kpi-label">กินผัก/ผลไม้ไม่เพียงพอ</div>
+      <div class="kpi-value">83.4<span>%</span></div>
+      <div class="kpi-trend up">↑ เพิ่มจาก 78.8%</div>
+      <div class="kpi-sub">กินเพียงพอเพียง 16.6%</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">🚬 การสูบบุหรี่ จำแนกตามกลุ่มอายุ (%)</div>
+      <div class="chart-wrapper tall"><canvas id="ch-smoking"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🍺 การดื่มแอลกอฮอล์ 30 วัน จำแนกกลุ่มอายุ (%)</div>
+      <div class="chart-wrapper tall"><canvas id="ch-alcohol"></canvas></div>
+    </div>
+    <div class="chart-card wide">
+      <div class="chart-title">🏃 กิจกรรมทางกาย: เปรียบเทียบตามภูมิภาค 2563 vs 2568 (%)</div>
+      <div class="chart-wrapper"><canvas id="ch-physical"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ SECTION 3: NCDs ════════════════ -->
+<div id="section-ncd" class="section">
+  <div class="section-header">
+    <div class="section-icon">🩺</div>
+    <div>
+      <h2>โรคไม่ติดต่อเรื้อรัง (NCDs)</h2>
+    </div>
+    <span class="pill">สถานการณ์และแนวโน้ม</span>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">⚖️ ภาวะอ้วน (BMI ≥ 25 kg/m²) ตามกลุ่มอายุ (%)</div>
+      <div class="chart-wrapper tall"><canvas id="ch-obesity-age"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">💉 เบาหวาน: Cascade of Care</div>
+      <div class="chart-wrapper tall"><canvas id="ch-dm-cascade"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">❤️ ความดันโลหิตสูง: Cascade of Care</div>
+      <div class="chart-wrapper tall"><canvas id="ch-ht-cascade"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🧂 การบริโภคโซเดียม (mg/วัน) vs เป้าหมาย WHO</div>
+      <div class="chart-wrapper tall"><canvas id="ch-sodium"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ SECTION 4: GAPS ════════════════ -->
+<div id="section-gaps" class="section">
+  <div class="section-header">
+    <div class="section-icon">⚠️</div>
+    <div>
+      <h2>ช่องว่างการวินิจฉัยและการรักษา</h2>
+    </div>
+    <span class="pill">Treatment Gap Analysis</span>
+  </div>
+
+  <div class="alert-box danger">
+    <span class="alert-icon">🚨</span>
+    <div><strong>วิกฤตที่ต้องแก้ไขเร่งด่วน:</strong> ผู้ป่วยความดันโลหิตสูงเกือบ <strong>ครึ่งหนึ่ง (47.8%)</strong> ไม่รู้ตัวว่าป่วย และผู้ป่วยที่รักษาแล้วมีเพียง <strong>23.8%</strong> เท่านั้นที่ควบคุมได้ตามเกณฑ์</div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">📊 ช่องว่างการรักษา: ความดันโลหิตสูง</div>
+      <div class="chart-wrapper"><canvas id="ch-ht-gap"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">📊 ช่องว่างการรักษา: เบาหวาน</div>
+      <div class="chart-wrapper"><canvas id="ch-dm-gap"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-card" style="margin-bottom:20px;">
+    <div class="chart-title">🗓️ ตารางเปรียบเทียบ: การวินิจฉัยและการควบคุมโรค</div>
+    <table class="gap-table">
+      <thead>
+        <tr>
+          <th>โรค</th>
+          <th>ความชุก</th>
+          <th>ไม่รู้ตัวว่าป่วย</th>
+          <th>ควบคุมได้ตามเกณฑ์</th>
+          <th>สถานะ</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>ความดันโลหิตสูง</strong></td>
+          <td>29.5%</td>
+          <td><div class="pbar-wrap"><div class="pbar bad" style="width:47.8%">47.8%</div></div></td>
+          <td><div class="pbar-wrap"><div class="pbar warn" style="width:23.8%">23.8%</div></div></td>
+          <td>🔴 วิกฤต</td>
+        </tr>
+        <tr>
+          <td><strong>โรคเบาหวาน</strong></td>
+          <td>10.6%</td>
+          <td><div class="pbar-wrap"><div class="pbar bad" style="width:27%">27.0%</div></div></td>
+          <td><div class="pbar-wrap"><div class="pbar warn" style="width:28.6%">28.6%</div></div></td>
+          <td>🟡 ต้องปรับปรุง</td>
+        </tr>
+        <tr>
+          <td><strong>ไขมันสูง (TC≥240)</strong></td>
+          <td>19.8%</td>
+          <td><div class="pbar-wrap"><div class="pbar bad" style="width:52%">~52.0%</div></div></td>
+          <td><div class="pbar-wrap"><div class="pbar ok" style="width:35.8%">35.8%</div></div></td>
+          <td>🟡 ต้องปรับปรุง</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ════════════════ SECTION 5: ELDERLY ════════════════ -->
+<div id="section-elderly" class="section">
+  <div class="section-header">
+    <div class="section-icon">👴</div>
+    <div>
+      <h2>สุขภาพผู้สูงอายุ (60+ ปี)</h2>
+    </div>
+    <span class="pill">สังคมสูงวัยสมบูรณ์</span>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="kpi-card danger">
+      <div class="kpi-label">ภาวะพึ่งพิง ADL</div>
+      <div class="kpi-value">28.0<span>%</span></div>
+      <div class="kpi-trend up">↑ เพิ่มจาก 21.7% (2563)</div>
+      <div class="kpi-sub">ชาย 23.3% | หญิง 31.4%</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-label">หกล้ม (6 เดือนที่ผ่านมา)</div>
+      <div class="kpi-value">16.9<span>%</span></div>
+      <div class="kpi-trend up">↑ เพิ่มขึ้นจาก 2563</div>
+      <div class="kpi-sub">ชาย 13.9% | หญิง 19.0%</div>
+    </div>
+    <div class="kpi-card warn">
+      <div class="kpi-label">ฟันน้อยกว่า 20 ซี่</div>
+      <div class="kpi-value">51.6<span>%</span></div>
+      <div class="kpi-sub">ชาย 51.4% | หญิง 51.8%</div>
+    </div>
+    <div class="kpi-card danger">
+      <div class="kpi-label">ต้อกระจก</div>
+      <div class="kpi-value">19.0<span>%</span></div>
+      <div class="kpi-trend up">↑ เพิ่มจาก 2563</div>
+      <div class="kpi-sub">ได้รับการรักษาเพียง 62.2%</div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">🦽 ภาวะพึ่งพิง ADL ตามช่วงอายุ (%)</div>
+      <div class="chart-wrapper"><canvas id="ch-adl"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">💼 ผู้สูงอายุกับสถานะการทำงาน (%)</div>
+      <div class="chart-wrapper"><canvas id="ch-elderly-work"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ SECTION 6: TRENDS ════════════════ -->
+<div id="section-trends" class="section">
+  <div class="section-header">
+    <div class="section-icon">📈</div>
+    <div>
+      <h2>แนวโน้มเปรียบเทียบ 2563 vs 2568</h2>
+    </div>
+    <span class="pill">Trend Analysis 5 ปี</span>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card wide">
+      <div class="chart-title">📈 เปรียบเทียบความชุกโรคและพฤติกรรมสุขภาพ 2563 vs 2568 (%)</div>
+      <div class="chart-wrapper tall"><canvas id="ch-trend-comparison"></canvas></div>
+    </div>
+  </div>
+
+  <div class="chart-grid">
+    <div class="chart-card">
+      <div class="chart-title">📉 ตัวชี้วัดที่เปลี่ยนแปลง</div>
+      <div style="margin-top:12px;">
+        <div style="font-size:0.8rem;color:var(--ok);margin-bottom:8px;font-weight:700;">✅ ดีขึ้น</div>
+        <div class="trend-row good"><span>ไขมันในเลือดสูง (TC≥240)</span><span class="trend-val good">23.5% → 19.8%</span></div>
+        <div class="trend-row good"><span>การดื่มแอลกอฮอล์ (30 วัน)</span><span class="trend-val good">35.3% → 28.8%</span></div>
+        <div style="font-size:0.8rem;color:var(--danger);margin:14px 0 8px;font-weight:700;">⚠️ แย่ลง (ต้องให้ความสำคัญ)</div>
+        <div class="trend-row bad"><span>ภาวะอ้วน (BMI≥25)</span><span class="trend-val bad">42.2% → 45.0%</span></div>
+        <div class="trend-row bad"><span>ความดันโลหิตสูง</span><span class="trend-val bad">25.4% → 29.5%</span></div>
+        <div class="trend-row bad"><span>โรคเบาหวาน</span><span class="trend-val bad">9.5% → 10.6%</span></div>
+        <div class="trend-row bad"><span>กิจกรรมทางกายเพียงพอ</span><span class="trend-val bad">69.1% → 57.4%</span></div>
+        <div class="trend-row bad"><span>กลุ่มอาการเมตาบอลิก</span><span class="trend-val bad">25.1% → 28.4%</span></div>
+        <div class="trend-row bad"><span>ภาวะโลหิตจาง</span><span class="trend-val bad">16.2% → 20.6%</span></div>
+      </div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-title">🗺️ ความชุกภาวะอ้วน ตามภูมิภาค 2568 (%)</div>
+      <div class="chart-wrapper"><canvas id="ch-region-obesity"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ SECTION 7: POLICY ════════════════ -->
+<div id="section-policy" class="section">
+  <div class="section-header">
+    <div class="section-icon">🏛️</div>
+    <div>
+      <h2>ข้อเสนอนโยบาย: Digital Health & AI</h2>
+    </div>
+    <span class="pill">สู่ระบบสุขภาพไทยยุคใหม่</span>
+  </div>
+
+  <div class="alert-box info">
+    <span class="alert-icon">💡</span>
+    <div>ผลการสำรวจ NHES ครั้งที่ 7 ชี้ให้เห็นโอกาสสำคัญในการใช้ <strong>Digital Health และ AI</strong> เพื่อปิดช่องว่างการวินิจฉัย ลดพฤติกรรมเสี่ยง และพัฒนาระบบดูแลผู้สูงอายุ</div>
+  </div>
+
+  <div class="policy-grid">
+    <div class="policy-card" style="border-top-color:var(--danger);">
+      <div class="policy-num">1</div>
+      <div class="policy-title">🔍 AI-Powered Early Detection</div>
+      <div class="policy-desc">ระบบ AI วิเคราะห์ข้อมูลจาก Wearables และ EHR เพื่อตรวจจับความเสี่ยงเบาหวาน ความดัน และโรคหัวใจก่อนมีอาการ ลดช่องว่าง Undiagnosed Disease 47.8% ในความดัน และ 27% ในเบาหวาน</div>
+      <span class="policy-target">🎯 เป้า: ลด undiagnosed HTN เหลือ &lt;20% ใน 5 ปี</span>
+    </div>
+    <div class="policy-card" style="border-top-color:var(--warn);">
+      <div class="policy-num">2</div>
+      <div class="policy-title">🧂 Precision Nutrition AI</div>
+      <div class="policy-desc">แอปวิเคราะห์รูปอาหาร AI ให้คำแนะนำโซเดียม ผัก-ผลไม้ รายบุคคล เชื่อมกับนโยบายฉลาก Front-of-Pack เพื่อแก้วิกฤตโซเดียมสูง 88.2% และการกินผักน้อย 83.4%</div>
+      <span class="policy-target">🎯 เป้า: ลดโซเดียมเฉลี่ยจาก 3,650 → &lt;2,500 mg/วัน</span>
+    </div>
+    <div class="policy-card" style="border-top-color:var(--royal);">
+      <div class="policy-num">3</div>
+      <div class="policy-title">📡 Telehealth NCD Management</div>
+      <div class="policy-desc">ระบบ Remote Monitoring สำหรับผู้ป่วยเบาหวานและความดัน เชื่อมต่อเภสัชกรและแพทย์แบบ Real-time เพื่อเพิ่มอัตราการควบคุมโรคจาก 23.8% (HTN) และ 28.6% (DM)</div>
+      <span class="policy-target">🎯 เป้า: ควบคุม HTN ได้ &gt;50% ใน 5 ปี</span>
+    </div>
+    <div class="policy-card" style="border-top-color:#6D28D9;">
+      <div class="policy-num">4</div>
+      <div class="policy-title">👴 AI Aging-in-Place</div>
+      <div class="policy-desc">เทคโนโลยีดูแลผู้สูงอายุ: Sensor ตรวจการหกล้ม AI คาดการณ์ ADL Dependency Thai NLP Chatbot สุขภาพ ตอบสนองต่อ ADL Dependency 28% และการหกล้ม 16.9%</div>
+      <span class="policy-target">🎯 เป้า: ลดอุบัติการณ์หกล้มใน รพ. 30%</span>
+    </div>
+    <div class="policy-card" style="border-top-color:var(--navy);">
+      <div class="policy-num">5</div>
+      <div class="policy-title">🏛️ National Health Data Platform</div>
+      <div class="policy-desc">เชื่อมต่อ NHES Database + HIS โรงพยาบาล + Health Apps + Wearables ให้เป็น Single Platform เพื่อ Population Health Analytics และ Policy Intelligence แบบ Near Real-time</div>
+      <span class="policy-target">🎯 เป้า: Launch Pilot 2026, National Scale 2028</span>
+    </div>
+  </div>
+
+  <div class="chart-card">
+    <div class="chart-title">📊 ขนาดปัญหาที่ Digital Health & AI จะช่วยได้ (% ประชากร)</div>
+    <div class="chart-wrapper"><canvas id="ch-policy-impact"></canvas></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<footer>
+  <img src="https://i.postimg.cc/s2kkrFkw/Logo_-_Pharm_Connection_-_B.png" alt="Pharm Connection">
+  <span>📊 Dashboard จัดทำจาก: รายงานการสำรวจสุขภาพประชาชนไทยโดยการตรวจร่างกาย ครั้งที่ 7 พ.ศ. 2567-2568 | คณะแพทยศาสตร์โรงพยาบาลรามาธิบดี มหาวิทยาลัยมหิดล | ISBN: 978-616-622-066-7<br>
+  เรียบเรียงเพื่อนำเสนอโดย Pharm Connection (Thailand) Co., Ltd. | www.pharmconnection.net</span>
+</footer>
+
+<script>
+// ── CI Colors ──
+const CI = {
+  navy:   '#1B2F72',
+  royal:  '#2563B5',
+  cyan:   '#00AEEF',
+  sky:    '#5BB8E0',
+  danger: '#C62828',
+  warn:   '#E65100',
+  ok:     '#2E7D32',
+  gray:   '#AEADB3',
+};
+
+const FONT = "'Prompt', 'Sarabun', sans-serif";
+
+const baseOpts = {
+  responsive: true,
+  maintainAspectRatio: false,
+  plugins: {
+    legend: { labels: { font: { family: FONT, size: 11 }, color: CI.navy } }
+  },
+  scales: {
+    x: { ticks: { font: { family: FONT, size: 11 }, color: '#4B5563' }, grid: { display: false } },
+    y: { ticks: { font: { family: FONT, size: 11 }, color: '#4B5563' }, grid: { color: '#EBF5FF' } }
+  }
+};
+
+// ── Section switcher ──
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  btn.classList.add('active');
+  lazyInit(id);
+}
+
+const done = {};
+function lazyInit(sec) {
+  if (done[sec]) return;
+  done[sec] = true;
+
+  // ──────── OVERVIEW ────────
+  if (sec === 'overview') {
+    new Chart(document.getElementById('ch-overview-ncds'), {
+      type: 'bar',
+      data: {
+        labels: ['อ้วน\n(BMI≥25)', 'ความดัน\nสูง', 'อ้วนลงพุง', 'เมตาบอลิก\nซินโดรม', 'เบาหวาน', 'โลหิตจาง', 'ไขมันสูง', 'ซึมเศร้า'],
+        datasets: [
+          { label: 'ชาย (%)',  data: [42.1,30.2,34.9,25.6,9.7,13.1,20.2,1.3],  backgroundColor: CI.navy+'CC',  borderRadius:4 },
+          { label: 'หญิง (%)', data: [47.7,28.8,53.6,31.0,11.3,27.3,19.5,2.7], backgroundColor: CI.cyan+'BB',  borderRadius:4 },
+          { label: 'รวม (%)',  data: [45.0,29.5,44.7,28.4,10.6,20.6,19.8,2.1],  backgroundColor: CI.royal+'AA', borderRadius:4 }
+        ]
+      },
+      options: JSON.parse(JSON.stringify(baseOpts))
+    });
+
+    new Chart(document.getElementById('ch-metabolic-donut'), {
+      type: 'doughnut',
+      data: {
+        labels: ['กลุ่มอาการเมตาบอลิก (28.4%)', 'ปกติ (71.6%)'],
+        datasets: [{ data: [28.4,71.6], backgroundColor: [CI.danger, '#D8EEF9'], borderWidth:0, hoverOffset:8 }]
+      },
+      options: {
+        responsive:true, maintainAspectRatio:false,
+        plugins: {
+          legend: { position:'bottom', labels:{ font:{ family:FONT }, color:CI.navy } },
+          tooltip: { callbacks: { label: c => ` ${c.label}: ${c.parsed}%` } }
+        }
+      }
+    });
+  }
+
+  // ──────── BEHAVIOR ────────
+  if (sec === 'behavior') {
+    new Chart(document.getElementById('ch-smoking'), {
+      type:'bar',
+      data:{
+        labels:['15-29 ปี','30-44 ปี','45-59 ปี','60-74 ปี','75+ ปี'],
+        datasets:[
+          { label:'ชาย (%)',  data:[23.4,38.2,42.1,35.6,22.1], backgroundColor:CI.navy+'CC',  borderRadius:4 },
+          { label:'หญิง (%)', data:[1.8,2.4,3.1,4.2,3.8],      backgroundColor:CI.cyan+'BB',  borderRadius:4 }
+        ]
+      },
+      options: JSON.parse(JSON.stringify(baseOpts))
+    });
+
+    new Chart(document.getElementById('ch-alcohol'), {
+      type:'bar',
+      data:{
+        labels:['15-29 ปี','30-44 ปี','45-59 ปี','60-74 ปี','75+ ปี'],
+        datasets:[
+          { label:'ชาย (%)',  data:[38.2,46.3,48.1,38.4,22.1], backgroundColor:CI.royal+'CC', borderRadius:4 },
+          { label:'หญิง (%)', data:[14.2,18.6,20.1,16.8,8.2],  backgroundColor:CI.sky+'CC',   borderRadius:4 }
+        ]
+      },
+      options: JSON.parse(JSON.stringify(baseOpts))
+    });
+
+    new Chart(document.getElementById('ch-physical'), {
+      type:'bar',
+      data:{
+        labels:['กทม.','ภาคเหนือ','ภาคกลาง','อีสาน','ภาคใต้','เขตเทศบาล','นอกเทศบาล'],
+        datasets:[
+          { label:'กิจกรรมทางกายพอ 2568 (%)', data:[52.1,58.4,54.2,62.1,61.8,53.6,60.8], backgroundColor:CI.navy+'CC',  borderRadius:4 },
+          { label:'กิจกรรมทางกายพอ 2563 (%)', data:[66.2,70.1,65.8,74.2,72.1,67.4,71.2], backgroundColor:CI.sky+'99',   borderRadius:4 }
+        ]
+      },
+      options: JSON.parse(JSON.stringify(baseOpts))
+    });
+  }
+
+  // ──────── NCDs ────────
+  if (sec === 'ncd') {
+    new Chart(document.getElementById('ch-obesity-age'), {
+      type:'bar',
+      data:{
+        labels:['15-29','30-44','45-59','60-74','75+'],
+        datasets:[
+          { label:'ชาย (%)',  data:[37.8,44.2,48.1,42.3,34.8], backgroundColor:CI.navy+'CC', borderRadius:4 },
+          { label:'หญิง (%)', data:[37.8,46.8,54.2,52.1,48.3], backgroundColor:CI.cyan+'BB', borderRadius:4 }
+        ]
+      },
+      options: JSON.parse(JSON.stringify(baseOpts))
+    });
+
+    const cascadeOpts = () => {
+      const o = JSON.parse(JSON.stringify(baseOpts));
+      o.indexAxis = 'y';
+      o.plugins.legend = { display:false };
+      return o;
+    };
+
+    // True cascade: each step expressed as % of the total disease pool (100% baseline)
+    // DM: diagnosed=73.0%, treated=73.0%×90.1%=65.8%, controlled=65.8%×28.6%=18.8%
+    new Chart(document.getElementById('ch-dm-cascade'), {
+      type:'bar',
+      data:{
+        labels:[
+          'มีเบาหวาน (100%)',
+          'ได้รับการวินิจฉัย (73.0%)',
+          'ได้รับการรักษา (65.8%)',
+          'ควบคุมได้ (18.8%)'
+        ],
+        datasets:[{
+          label:'% จากผู้ป่วยเบาหวานทั้งหมด',
+          data:[100, 73.0, 65.8, 18.8],
+          backgroundColor:[CI.navy, CI.royal, CI.cyan, CI.sky],
+          borderRadius:4
+        }]
+      },
+      options: (()=>{
+        const o = cascadeOpts();
+        o.plugins.tooltip = {
+          callbacks:{
+            afterLabel: ctx => {
+              const notes = [
+                'ความชุกในประชากรไทย 10.6%',
+                'จากผู้ป่วยทั้งหมด: 73% ได้รับการวินิจฉัย',
+                'จากผู้ป่วยทั้งหมด: 73%×90.1% = 65.8% รักษา',
+                'จากผู้ป่วยทั้งหมด: 65.8%×28.6% = 18.8% ควบคุมได้'
+              ];
+              return notes[ctx.dataIndex] || '';
+            }
+          }
+        };
+        return o;
+      })()
+    });
+
+    // HT: diagnosed=52.2%, treated=52.2%×85.0%=44.4%, controlled=44.4%×23.8%=10.6%
+    new Chart(document.getElementById('ch-ht-cascade'), {
+      type:'bar',
+      data:{
+        labels:[
+          'มีความดันสูง (100%)',
+          'ได้รับการวินิจฉัย (52.2%)',
+          'ได้รับการรักษา (44.4%)',
+          'ควบคุมได้ (10.6%)'
+        ],
+        datasets:[{
+          label:'% จากผู้ป่วยความดันทั้งหมด',
+          data:[100, 52.2, 44.4, 10.6],
+          backgroundColor:[CI.navy, CI.royal, CI.cyan, CI.sky],
+          borderRadius:4
+        }]
+      },
+      options: (()=>{
+        const o = cascadeOpts();
+        o.plugins.tooltip = {
+          callbacks:{
+            afterLabel: ctx => {
+              const notes = [
+                'ความชุกในประชากรไทย 29.5%',
+                'จากผู้ป่วยทั้งหมด: 52.2% ได้รับการวินิจฉัย',
+                'จากผู้ป่วยทั้งหมด: 52.2%×85% = 44.4% รักษา',
+                'จากผู้ป่วยทั้งหมด: 44.4%×23.8% = 10.6% ควบคุมได้'
+              ];
+              return notes[ctx.dataIndex] || '';
+            }
+          }
+        };
+        return o;
+      })()
+    });
+
+    new Chart(document.getElementById('ch-sodium'), {
+      type:'bar',
+      data:{
+        labels:['WHO แนะนำ','ค่าเฉลี่ยหญิง','ค่าเฉลี่ยชาย','ค่าเฉลี่ยรวม','กลุ่ม 15-44 ปี (สูงสุด)'],
+        datasets:[{
+          label:'mg/วัน', data:[2000,3615,3689,3650,3900],
+          backgroundColor:[CI.ok+'CC', CI.sky+'CC', CI.royal+'CC', CI.navy+'CC', CI.danger+'CC'],
+          borderRadius:4
+        }]
+      },
+      options:{ ...JSON.parse(JSON.stringify(baseOpts)), plugins:{ legend:{ display:false } } }
+    });
+  }
+
+  // ──────── GAPS ────────
+  if (sec === 'gaps') {
+    const donutOpts = () => ({
+      responsive:true, maintainAspectRatio:false,
+      plugins: { legend: { position:'bottom', labels:{ font:{ family:FONT, size:10 }, color:CI.navy } } }
+    });
+
+    new Chart(document.getElementById('ch-ht-gap'), {
+      type:'doughnut',
+      data:{
+        labels:['ไม่รู้ตัว (47.8%)','รู้ตัว+ไม่ได้รักษา','รักษาแต่ไม่ได้เป้า','ควบคุมได้ดี (23.8%)'],
+        datasets:[{ data:[47.8,10.0,18.4,23.8], backgroundColor:[CI.danger,CI.warn,CI.sky,CI.ok], borderWidth:0, hoverOffset:8 }]
+      },
+      options: donutOpts()
+    });
+
+    new Chart(document.getElementById('ch-dm-gap'), {
+      type:'doughnut',
+      data:{
+        labels:['ไม่รู้ตัว (27.0%)','รู้ตัว+ไม่ได้รักษา','รักษาแต่ไม่ได้เป้า','ควบคุมได้ดี (28.6%)'],
+        datasets:[{ data:[27.0,9.9,34.5,28.6], backgroundColor:[CI.danger,CI.warn,CI.sky,CI.ok], borderWidth:0, hoverOffset:8 }]
+      },
+      options: donutOpts()
+    });
+  }
+
+  // ──────── ELDERLY ────────
+  if (sec === 'elderly') {
+    new Chart(document.getElementById('ch-adl'), {
+      type:'bar',
+      data:{
+        labels:['60-64 ปี','65-69 ปี','70-74 ปี','75-79 ปี','80+ ปี'],
+        datasets:[
+          { label:'ชาย (%)',  data:[8.2,12.4,18.6,28.1,42.3], backgroundColor:CI.navy+'CC', borderRadius:4 },
+          { label:'หญิง (%)', data:[10.1,16.8,26.4,38.2,54.1], backgroundColor:CI.cyan+'BB', borderRadius:4 }
+        ]
+      },
+      options: JSON.parse(JSON.stringify(baseOpts))
+    });
+
+    new Chart(document.getElementById('ch-elderly-work'), {
+      type:'pie',
+      data:{
+        labels:['ยังทำงานเศรษฐกิจ (50.3%)','ไม่ทำงานแล้ว (49.7%)'],
+        datasets:[{ data:[50.3,49.7], backgroundColor:[CI.navy,CI.powder||'#D8EEF9'], borderWidth:0, hoverOffset:8 }]
+      },
+      options:{ responsive:true, maintainAspectRatio:false, plugins:{ legend:{ position:'bottom', labels:{ font:{ family:FONT }, color:CI.navy } } } }
+    });
+  }
+
+  // ──────── TRENDS ────────
+  if (sec === 'trends') {
+    new Chart(document.getElementById('ch-trend-comparison'), {
+      type:'bar',
+      data:{
+        labels:['ภาวะอ้วน','ความดันสูง','เบาหวาน','เมตาบอลิก\nซินโดรม','โลหิตจาง','ซึมเศร้า','ไขมันสูง\n(TC≥240)','ดื่มแอลกอฮอล์','กิจกรรม\nทางกายพอ'],
+        datasets:[
+          { label:'2563', data:[42.2,25.4,9.5,25.1,16.2,1.7,23.5,35.3,69.1], backgroundColor:CI.sky+'99', borderRadius:4 },
+          { label:'2568', data:[45.0,29.5,10.6,28.4,20.6,2.1,19.8,28.8,57.4], backgroundColor:CI.navy+'DD', borderRadius:4 }
+        ]
+      },
+      options: JSON.parse(JSON.stringify(baseOpts))
+    });
+
+    new Chart(document.getElementById('ch-region-obesity'), {
+      type:'bar',
+      data:{
+        labels:['กทม.','เหนือ','กลาง','อีสาน','ใต้','ตะวันออก'],
+        datasets:[{ label:'ภาวะอ้วน 2568 (%)', data:[48.2,44.1,51.0,43.8,44.6,43.2], backgroundColor:[CI.danger+'CC',CI.royal+'CC',CI.danger+'CC',CI.navy+'CC',CI.navy+'CC',CI.cyan+'CC'], borderRadius:4 }]
+      },
+      options:{ ...JSON.parse(JSON.stringify(baseOpts)), plugins:{ legend:{ display:false } } }
+    });
+  }
+
+  // ──────── POLICY ────────
+  if (sec === 'policy') {
+    new Chart(document.getElementById('ch-policy-impact'), {
+      type:'bar',
+      data:{
+        labels:['โซเดียมสูง\n(AI Nutrition)','ไม่รู้ตัว\nว่าเป็น HTN','กิจกรรมทางกาย\nไม่เพียงพอ','ไม่รู้ตัว\nว่าเป็น DM','ADL Dependency\nผู้สูงอายุ'],
+        datasets:[
+          { label:'ขนาดปัญหา (%)',          data:[88.2,47.8,42.6,27.0,28.0], backgroundColor:CI.danger+'BB', borderRadius:4 },
+          { label:'โอกาสแก้ด้วย AI (%)', data:[70,60,55,50,45],            backgroundColor:CI.cyan+'BB',   borderRadius:4 }
+        ]
+      },
+      options:{
+        ...JSON.parse(JSON.stringify(baseOpts)),
+        scales:{
+          x:{ ticks:{ font:{ family:FONT, size:11 } }, grid:{ display:false } },
+          y:{ max:100, ticks:{ font:{ family:FONT } }, grid:{ color:'#EBF5FF' }, title:{ display:true, text:'% ของประชากร', font:{ family:FONT } } }
+        }
+      }
+    });
+  }
+}
+
+// Init overview on load
+window.addEventListener('load', () => lazyInit('overview'));
+</script>
+</body>
+</html>
